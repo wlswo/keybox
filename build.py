@@ -33,7 +33,7 @@ TEXT = {
                    ("Fills in for you", "Log in to apps and websites with AutoFill, passkeys included."),
                    ("Knows what's at risk", "Find weak, reused and breached passwords, and replace them with strong ones.")],
         "contact": "Contact", "mail": "Email {m}. Never send us your master password or any password. We'll never ask for them.",
-        "faq_title": "FAQ", "updated": "Last updated: December 26, 2026",
+        "faq_title": "FAQ", "updated": "Last updated: December 27, 2026",
         "faq": [("I forgot my master password", "We can't recover it or open your vault for you, because it isn't stored anywhere. If you've saved an encrypted backup, start over and restore the backup with the password you set for it."),
                 ("How do I turn on AutoFill?", "Open the iPhone Settings app, go to General, AutoFill & Passwords, and turn on Keybox. In Keybox, you can check it under [[설정]], [[자동 완성]]."),
                 ("How do I move from another password app?", "Export your passwords as a CSV file from that app or browser, then open it in Keybox under [[설정]], [[가져오기와 백업]]. The CSV file isn't encrypted, so delete it afterward."),
@@ -53,7 +53,7 @@ TEXT = {
                    ("바로 채워 줍니다", "앱과 웹사이트의 로그인을 자동 완성으로 끝냅니다. 패스키도 됩니다."),
                    ("위험을 알려 줍니다", "취약하거나 재사용했거나 유출된 비밀번호를 찾아 새로 만들어 줍니다.")],
         "contact": "문의", "mail": "{m}로 보내 주세요. 마스터 비밀번호나 저장한 비밀번호는 보내지 마세요. 저희는 절대 묻지 않습니다.",
-        "faq_title": "자주 묻는 질문", "updated": "최종 수정일: 2026년 12월 26일",
+        "faq_title": "자주 묻는 질문", "updated": "최종 수정일: 2026년 12월 27일",
         "faq": [("마스터 비밀번호를 잊었어요", "어디에도 저장하지 않으므로 저희도 찾아 드리거나 보관함을 열어 드릴 수 없습니다. 암호화 백업을 만들어 두었다면, 새로 시작한 뒤 백업을 만들 때 정한 비밀번호로 복원하세요."),
                 ("자동 완성은 어떻게 켜나요?", "iPhone의 설정 앱에서 일반, 자동 완성 및 암호로 가서 Keybox를 켜세요. Keybox의 [[설정]], [[자동 완성]]에서 켜졌는지 볼 수 있습니다."),
                 ("다른 비밀번호 앱에서 옮기려면?", "쓰던 앱이나 브라우저에서 비밀번호를 CSV 파일로 내보낸 뒤, Keybox의 [[설정]], [[가져오기와 백업]]에서 여세요. CSV 파일은 암호화되어 있지 않으니 옮긴 뒤 지우세요."),
@@ -73,7 +73,7 @@ TEXT = {
                    ("すぐに入力します", "アプリやWebサイトのログインを自動入力で。パスキーにも対応しています。"),
                    ("危険を知らせます", "弱いパスワード、使い回し、漏えいしたパスワードを見つけ、強いものに変えられます。")],
         "contact": "お問い合わせ", "mail": "{m} までお送りください。マスターパスワードや保存したパスワードは送らないでください。こちらからお聞きすることは決してありません。",
-        "faq_title": "よくある質問", "updated": "最終更新日：2026年12月26日",
+        "faq_title": "よくある質問", "updated": "最終更新日：2026年12月27日",
         "faq": [("マスターパスワードを忘れました", "どこにも保存していないため、開発者にも復元したり保管庫を開いたりすることはできません。暗号化バックアップがある場合は、最初からやり直した後、バックアップの作成時に設定したパスワードで復元してください。"),
                 ("自動入力をオンにするには？", "iPhoneの設定アプリで、一般、自動入力とパスワードを開き、Keyboxをオンにしてください。Keyboxの[[설정]]、[[자동 완성]]で確認できます。"),
                 ("ほかのパスワードアプリから移すには？", "使っているアプリやブラウザからパスワードをCSVファイルで書き出し、Keyboxの[[설정]]、[[가져오기와 백업]]で開いてください。CSVファイルは暗号化されていないため、移した後に削除してください。"),
@@ -93,7 +93,7 @@ TEXT = {
                    ("Rellena por ti", "Inicia sesión en apps y sitios web con el autorrelleno, también con llaves de acceso."),
                    ("Te avisa de los riesgos", "Encuentra contraseñas débiles, repetidas y filtradas, y cámbialas por otras seguras.")],
         "contact": "Contacto", "mail": "Escribe a {m}. No nos envíes tu contraseña maestra ni ninguna otra. Nunca te las pediremos.",
-        "faq_title": "Preguntas frecuentes", "updated": "Última actualización: 26 de diciembre de 2026",
+        "faq_title": "Preguntas frecuentes", "updated": "Última actualización: 27 de diciembre de 2026",
         "faq": [("Olvidé mi contraseña maestra", "No se guarda en ningún lugar, así que no podemos recuperarla ni abrir la caja fuerte por ti. Si guardaste una copia de seguridad cifrada, empieza de nuevo y restáurala con la contraseña que elegiste para ella."),
                 ("¿Cómo activo el autorrelleno?", "Abre la app Ajustes del iPhone, entra en General, Autorrelleno y contraseñas, y activa Keybox. En Keybox puedes comprobarlo en [[설정]], [[자동 완성]]."),
                 ("¿Cómo me cambio desde otra app de contraseñas?", "Exporta tus contraseñas en un archivo CSV desde esa app o navegador y ábrelo en Keybox, en [[설정]], [[가져오기와 백업]]. El archivo CSV no está cifrado, así que bórralo después."),
@@ -109,6 +109,8 @@ TEXT = {
 
 # 앱의 개인정보 처리방침(PrivacyPolicyView.swift)과 같은 순서. 목록은 셋째 항목 아래에 온다.
 POLICY = ["수집하지 않습니다", "저장하는 곳", "네트워크를 쓰는 때", "iOS에 알리는 것", "지우기"]
+
+HEADLINE = {"ko": "회사 서버에 맡기지 않는\n나만의 금고", "en": "Your private vault,\noff company servers", "ja": "企業のサーバーに\n預けない自分の金庫", "es": "Tu caja fuerte,\nsin servidores nuestros"}
 
 
 def app_text(lang, key):
@@ -170,7 +172,7 @@ def layout(lang, page, title, description, body):
 
 def home(lang):
     say, depth = TEXT[lang], 0 if lang == "en" else 1
-    title = esc(app_text(lang, "회사 서버에 맡기지 않는\n나만의 금고")).replace("\n", "<br>")
+    title = esc(HEADLINE[lang]).replace("\n", "<br>")
     get = f'<a class="get" href="{STORE}">{say["get"]}</a>' if STORE else f'<span class="soon">{say["soon"]}</span>'
     shots = "".join(f'<img src="{"../" * depth}assets/shots/{lang}-{n}.jpg" width="660" height="1434" alt="" loading="lazy">' for n in (1, 2, 3, 7))
     points = "".join(f"<li><h2>{esc(name)}</h2><p>{esc(text)}</p></li>" for name, text in say["points"])
