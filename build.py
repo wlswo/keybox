@@ -147,7 +147,7 @@ def layout(lang, page, title, description, body, landing_page=False):
     links = "".join(f'<a href="{href(lang, target, depth)}"{" aria-current=page" if target == page else ""}>{say[name]}</a>' for target, name in (("support/", "support"), ("privacy/", "privacy")))
     languages = "".join(f'<a lang="{other}" hreflang="{other}" href="{href(other, page, depth)}"{" aria-current=true" if other == lang else ""}>{NAMES[other]}</a>' for other in LANGS)
     alternates = "".join(f'<link rel="alternate" hreflang="{other}" href="{url(other, page)}">' for other in LANGS)
-    mark = f'<a class="mark" href="{href(lang, "", depth)}" aria-label="Keybox"><canvas data-word="KEYBOX"></canvas></a>'
+    mark = f'<a class="mark" href="{href(lang, "", depth)}" aria-label="Keybox"><img src="{up}assets/icon.png" width="34" height="34" alt=""><canvas data-word="KEYBOX"></canvas></a>'
     header = f"<header>{mark}<nav>{links}</nav></header>"
     end = f'<footer class="end"><div>{mark}<p>© 2026 Keybox</p></div><nav aria-label="{say["support"]}">{links}</nav><nav aria-label="Language">{languages}</nav></footer>'
     return f"""<!doctype html>
@@ -155,7 +155,7 @@ def layout(lang, page, title, description, body, landing_page=False):
 <title>{esc(title)}</title><meta name="description" content="{html.escape(description)}">
 <link rel="canonical" href="{url(lang, page)}">{alternates}<link rel="alternate" hreflang="x-default" href="{url('en', page)}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:image" content="{SITE}/assets/og-{lang}.jpg">
-<meta name="theme-color" content="#F5F5F7"><link rel="icon" href="{up}assets/icon.png"><link rel="apple-touch-icon" href="{up}assets/icon.png"><link rel="stylesheet" href="{up}assets/site.css">{f'<link rel="stylesheet" href="{up}assets/home.css">' if landing_page else ""}</head>
+<meta name="theme-color" content="#F5F5F7"><link rel="icon" type="image/png" sizes="96x96" href="{up}assets/favicon.png"><link rel="apple-touch-icon" href="{up}assets/icon.png"><link rel="stylesheet" href="{up}assets/site.css">{f'<link rel="stylesheet" href="{up}assets/home.css">' if landing_page else ""}</head>
 <body>{"" if landing_page else header}
 <main>{body}</main>
 {end if landing_page else f'<footer><nav>{languages}</nav><p>© 2026 Keybox</p></footer>'}
@@ -190,10 +190,16 @@ def privacy(lang):
 
 
 def pictures():
-    from PIL import Image
+    from PIL import Image, ImageDraw
     icon = Image.open(APP / "Keybox/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png").convert("RGB")
     for name, size in (("icon", 180), ("icon-large", 300)):
         icon.resize((size, size), Image.LANCZOS).save(ROOT / "assets" / f"{name}.png", optimize=True)
+    # 탭 아이콘은 앱 아이콘처럼 모서리를 둥글게 깎는다
+    corner = Image.new("L", (768, 768), 0)
+    ImageDraw.Draw(corner).rounded_rectangle((0, 0, 767, 767), 173, fill=255)
+    tab = icon.resize((96, 96), Image.LANCZOS)
+    tab.putalpha(corner.resize((96, 96), Image.LANCZOS))
+    tab.save(ROOT / "assets" / "favicon.png", optimize=True)
 
 
 def main():

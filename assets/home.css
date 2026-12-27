@@ -85,12 +85,12 @@ code b { font-weight: inherit; } code .n { color: #3565C4; } code .s { color: #B
 .group { padding: 8px; } .group > .row:first-child { padding: 8px; border-radius: 16px; background: #fff; }
 .group .sub { margin-left: 26px; padding: 9px 12px; background: #fff; } .sub .i { width: 17px; height: 17px; color: var(--soft); }
 .group .i { color: var(--soft); }
-.shot { position: relative; justify-self: center; width: 196px; height: 122px; padding: 6px; }
-.bank { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: 12px 14px; border-radius: 13px; color: #fff; background: linear-gradient(135deg, #3B3550, #171719); transform: rotate(-3deg); font-size: 13px; line-height: 1.5; box-shadow: 0 10px 20px rgba(60, 30, 20, .22); }
+.shot { position: relative; justify-self: center; width: 192px; height: 118px; margin-top: 5px; padding: 6px; }
+.bank { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: 12px 14px; border-radius: 13px; color: #fff; background: linear-gradient(135deg, #3B3550, #171719); font-size: 13px; line-height: 1.5; box-shadow: 0 10px 20px rgba(60, 30, 20, .22); }
 .bank i { width: 24px; height: 17px; margin-bottom: auto; border-radius: 5px; background: linear-gradient(135deg, #F3DED2, #CF9F86); } .bank b { font-weight: 600; letter-spacing: .02em; } .bank small { display: flex; justify-content: space-between; color: rgba(255, 255, 255, .72); font-size: 10px; }
 .shot::before { content: ""; position: absolute; inset: -5px; border-radius: 18px; border: 2.5px solid #fff; -webkit-mask: conic-gradient(#000 0 0) 0 0 / 26px 26px no-repeat, conic-gradient(#000 0 0) 100% 0 / 26px 26px no-repeat, conic-gradient(#000 0 0) 0 100% / 26px 26px no-repeat, conic-gradient(#000 0 0) 100% 100% / 26px 26px no-repeat; mask: conic-gradient(#000 0 0) 0 0 / 26px 26px no-repeat, conic-gradient(#000 0 0) 100% 0 / 26px 26px no-repeat, conic-gradient(#000 0 0) 0 100% / 26px 26px no-repeat, conic-gradient(#000 0 0) 100% 100% / 26px 26px no-repeat; }
 .shot u { position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; border-radius: 2px; background: #fff; box-shadow: 0 0 14px 3px rgba(255, 255, 255, .75); }
-.t3 .num { width: 214px; justify-self: center; margin-top: 12px; padding: 5px; border-radius: 17px; }
+.t3 .num { width: 214px; justify-self: center; margin-top: 16px; padding: 5px; border-radius: 17px; }
 .tile .code { grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; width: 284px; padding: 10px 14px 10px 8px; background: #fff; }
 .code label { gap: 8px; padding: 4px 6px; } .code canvas { max-width: 100%; } .code .i { color: var(--ink); }
 .make { gap: 10px; padding: 16px; background: #fff; } .make .ok { font-size: 12px; font-weight: 600; } .make code { min-height: 44px; }

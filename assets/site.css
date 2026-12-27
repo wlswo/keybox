@@ -13,7 +13,8 @@ header, footer { display: flex; align-items: center; justify-content: space-betw
 header nav, footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
 nav a { padding: 10px 0; color: var(--soft); text-decoration: none; }
 nav a:hover, nav a[aria-current] { color: var(--ink); }
-.mark { display: inline-flex; padding: 10px 0; }
+.mark { display: inline-flex; align-items: center; gap: 12px; padding: 6px 0; }
+.mark img { width: 34px; height: 34px; border-radius: 8px; }
 .mark canvas { width: 124px; height: 25px; }
 footer { margin-top: 96px; color: var(--soft); font-size: 14px; flex-wrap: wrap; }
 .field { width: 232px; height: 232px; }
@@ -33,4 +34,4 @@ summary { padding: 16px 0; font-weight: 600; cursor: pointer; list-style: none; 
 summary::-webkit-details-marker { display: none; }
 details p { padding-bottom: 8px; color: var(--soft); }
 :focus-visible { outline: 2px solid var(--violet); outline-offset: 4px; border-radius: 6px; }
-@media (max-width: 640px) { header { padding: 16px 24px; } header nav { gap: 16px; } .mark canvas { width: 104px; height: 21px; } }
+@media (max-width: 640px) { header { flex-wrap: wrap; gap: 0 24px; padding: 16px 24px; } article h1:lang(ja) { font-size: 31px; } header nav { gap: 16px; } .mark { gap: 9px; } .mark img { width: 30px; height: 30px; border-radius: 7px; } .mark canvas { width: 94px; height: 19px; } }
