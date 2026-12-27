@@ -6,6 +6,7 @@
 - 개인정보 처리방침의 본문과 앱의 버튼 이름은 앱의 번역(Localizable.xcstrings)에서 가져온다. 앱과 사이트의 말이 달라지지 않는다.
   글 안의 [[설정]]은 앱에서 그 버튼이 그 언어로 보이는 이름으로 바뀐다.
 - 사진은 앱 저장소의 Store/screenshots/out에서 가져온다(Pillow 필요).
+  링크를 보낼 때 나오는 assets/og-<언어>.jpg는 글자가 든 그림을 한 번 만들어 둔 것이라 다시 만들지 않는다.
 - GitHub Pages가 이 폴더를 그대로 보여 준다(빌드 단계 없음). 가운뎃점은 쓰지 않는다.
 """
 import html
@@ -174,7 +175,7 @@ def home(lang):
     say, depth = TEXT[lang], 0 if lang == "en" else 1
     title = esc(HEADLINE[lang]).replace("\n", "<br>")
     get = f'<a class="get" href="{STORE}">{say["get"]}</a>' if STORE else f'<span class="soon">{say["soon"]}</span>'
-    shots = "".join(f'<img src="{"../" * depth}assets/shots/{lang}-{n}.jpg" width="660" height="1434" alt="" loading="lazy">' for n in (1, 2, 3, 7))
+    shots = "".join(f'<img src="{"../" * depth}assets/shots/{lang}-{n}.jpg" width="660" height="1434" alt="" loading="lazy">' for n in (1, 2, 3, 4))
     points = "".join(f"<li><h2>{esc(name)}</h2><p>{esc(text)}</p></li>" for name, text in say["points"])
     return layout(lang, "", LISTING[lang]["name"], say["lead"], f"""<section class="hero"><canvas class="field" data-field aria-hidden="true"></canvas>
 <h1>{title}</h1><p>{esc(say["lead"])}</p>{get}</section><ul class="points">{points}</ul><section class="shots" tabindex="0">{shots}</section>""")
@@ -201,11 +202,8 @@ def pictures():
     shots = ROOT / "assets" / "shots"
     shots.mkdir(parents=True, exist_ok=True)
     for lang in LANGS:
-        for n in (1, 2, 3, 7):
+        for n in (1, 2, 3, 4):
             Image.open(APP / f"Store/screenshots/out/{lang}/{n}.png").resize((660, 1434), Image.LANCZOS).save(shots / f"{lang}-{n}.jpg", quality=84, optimize=True)
-        still = Image.open(APP / f"Store/video/out/keybox-search-{lang}.png").convert("RGB")
-        high = still.width * 630 // 1200
-        still.crop((0, (still.height - high) // 2, still.width, (still.height + high) // 2)).resize((1200, 630), Image.LANCZOS).save(ROOT / "assets" / f"og-{lang}.jpg", quality=86)
     icon = next((APP / "Keybox/Resources/Assets.xcassets/AppIcon.appiconset").glob("*.png"))
     Image.open(icon).convert("RGB").resize((180, 180), Image.LANCZOS).save(ROOT / "assets" / "icon.png")
 
