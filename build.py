@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
 """Keybox 사이트(https://wlswo.me/keybox/)를 만든다: 소개, 지원, 개인정보 처리방침. 영어(기본), 한국어, 일본어, 스페인어.
 
-  python3 -I build.py     폴더마다 index.html을 다시 만든다
+  python3 -I build.py           폴더마다 index.html을 다시 만든다
+  python3 -I build.py --tour    앱 시연 영상까지 다시 만든다(Store/preview/make.sh로 녹화한 뒤)
 
 - 개인정보 처리방침의 본문과 앱의 버튼 이름은 앱의 번역(Localizable.xcstrings)에서 가져온다. 앱과 사이트의 말이 달라지지 않는다.
   글 안의 [[설정]]은 앱에서 그 버튼이 그 언어로 보이는 이름으로 바뀐다.
-- 사진은 앱 저장소의 Store/screenshots/out에서 가져온다(Pillow 필요).
-  링크를 보낼 때 나오는 assets/og-<언어>.jpg는 글자가 든 그림을 한 번 만들어 둔 것이라 다시 만들지 않는다.
+- 소개 화면의 글과 구성은 landing.py, 글꼴과 로고와 시연 영상은 kit.py에 있다(Pillow, ffmpeg, hb-subset 필요).
+  시연 영상은 --tour를 붙일 때만 다시 만든다. 링크를 보낼 때 나오는 assets/og-<언어>.jpg는 글자가 든 그림을 한 번 만들어 둔 것이라 다시 만들지 않는다.
 - GitHub Pages가 이 폴더를 그대로 보여 준다(빌드 단계 없음). 가운뎃점은 쓰지 않는다.
 """
 import html
 import json
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+import kit  # noqa: E402
+import landing  # noqa: E402
+
 APP = ROOT.parent / "keybox"
 SITE = "https://wlswo.me/keybox"
 MAIL = "keybox@wlswo.me"
@@ -29,10 +35,6 @@ TEXT = {
     "en": {
         "support": "Support", "privacy": "Privacy", "home": "Home", "get": "Download on the App Store", "soon": "Coming soon to the App Store",
         "lead": "Passwords, passkeys, cards and ID photos in a vault on your iPhone. No sign-up, and we don't run a server.",
-        "points": [("Stays with you", "Your vault is encrypted on your iPhone and opens without an internet connection."),
-                   ("Only you can open it", "Your master password isn't stored anywhere. Without it, neither Apple nor we can open your vault."),
-                   ("Fills in for you", "Log in to apps and websites with AutoFill, passkeys included."),
-                   ("Knows what's at risk", "Find weak, reused and breached passwords, and replace them with strong ones.")],
         "contact": "Contact", "mail": "Email {m}. Never send us your master password or any password. We'll never ask for them.",
         "faq_title": "FAQ", "updated": "Last updated: December 27, 2026",
         "faq": [("I forgot my master password", "We can't recover it or open your vault for you, because it isn't stored anywhere. If you've saved an encrypted backup, start over and restore the backup with the password you set for it."),
@@ -49,10 +51,6 @@ TEXT = {
     "ko": {
         "support": "지원", "privacy": "개인정보 처리방침", "home": "소개", "get": "App Store에서 받기", "soon": "App Store 출시 준비 중",
         "lead": "비밀번호, 패스키, 카드, 신분증 사진까지 내 iPhone 안의 금고에 담으세요. 회원 가입도, 저희가 운영하는 서버도 없습니다.",
-        "points": [("내 기기에 있습니다", "보관함은 iPhone 안에서 암호화되고, 인터넷이 없어도 열립니다."),
-                   ("나만 열 수 있습니다", "마스터 비밀번호는 어디에도 저장하지 않습니다. 이것 없이는 Apple도 저희도 열 수 없습니다."),
-                   ("바로 채워 줍니다", "앱과 웹사이트의 로그인을 자동 완성으로 끝냅니다. 패스키도 됩니다."),
-                   ("위험을 알려 줍니다", "취약하거나 재사용했거나 유출된 비밀번호를 찾아 새로 만들어 줍니다.")],
         "contact": "문의", "mail": "{m}로 보내 주세요. 마스터 비밀번호나 저장한 비밀번호는 보내지 마세요. 저희는 절대 묻지 않습니다.",
         "faq_title": "자주 묻는 질문", "updated": "최종 수정일: 2026년 12월 27일",
         "faq": [("마스터 비밀번호를 잊었어요", "어디에도 저장하지 않으므로 저희도 찾아 드리거나 보관함을 열어 드릴 수 없습니다. 암호화 백업을 만들어 두었다면, 새로 시작한 뒤 백업을 만들 때 정한 비밀번호로 복원하세요."),
@@ -69,10 +67,6 @@ TEXT = {
     "ja": {
         "support": "サポート", "privacy": "プライバシーポリシー", "home": "紹介", "get": "App Storeからダウンロード", "soon": "App Storeで近日公開",
         "lead": "パスワード、パスキー、カード、身分証の写真まで、iPhoneの中の保管庫に。会員登録も、開発者が運営するサーバーもありません。",
-        "points": [("手元にあります", "保管庫はiPhoneの中で暗号化され、インターネットがなくても開けます。"),
-                   ("自分だけが開けます", "マスターパスワードはどこにも保存しません。これがなければ、Appleも開発者も開けません。"),
-                   ("すぐに入力します", "アプリやWebサイトのログインを自動入力で。パスキーにも対応しています。"),
-                   ("危険を知らせます", "弱いパスワード、使い回し、漏えいしたパスワードを見つけ、強いものに変えられます。")],
         "contact": "お問い合わせ", "mail": "{m} までお送りください。マスターパスワードや保存したパスワードは送らないでください。こちらからお聞きすることは決してありません。",
         "faq_title": "よくある質問", "updated": "最終更新日：2026年12月27日",
         "faq": [("マスターパスワードを忘れました", "どこにも保存していないため、開発者にも復元したり保管庫を開いたりすることはできません。暗号化バックアップがある場合は、最初からやり直した後、バックアップの作成時に設定したパスワードで復元してください。"),
@@ -89,10 +83,6 @@ TEXT = {
     "es": {
         "support": "Ayuda", "privacy": "Privacidad", "home": "Inicio", "get": "Descargar en el App Store", "soon": "Próximamente en el App Store",
         "lead": "Contraseñas, llaves de acceso, tarjetas y fotos de tus documentos en una caja fuerte en tu iPhone. Sin registro ni servidores nuestros.",
-        "points": [("Se queda contigo", "Tu caja fuerte se cifra en tu iPhone y se abre sin conexión a internet."),
-                   ("Solo tú puedes abrirla", "Tu contraseña maestra no se guarda en ningún lugar. Sin ella, ni Apple ni nosotros podemos abrirla."),
-                   ("Rellena por ti", "Inicia sesión en apps y sitios web con el autorrelleno, también con llaves de acceso."),
-                   ("Te avisa de los riesgos", "Encuentra contraseñas débiles, repetidas y filtradas, y cámbialas por otras seguras.")],
         "contact": "Contacto", "mail": "Escribe a {m}. No nos envíes tu contraseña maestra ni ninguna otra. Nunca te las pediremos.",
         "faq_title": "Preguntas frecuentes", "updated": "Última actualización: 27 de diciembre de 2026",
         "faq": [("Olvidé mi contraseña maestra", "No se guarda en ningún lugar, así que no podemos recuperarla ni abrir la caja fuerte por ti. Si guardaste una copia de seguridad cifrada, empieza de nuevo y restáurala con la contraseña que elegiste para ella."),
@@ -111,11 +101,10 @@ TEXT = {
 # 앱의 개인정보 처리방침(PrivacyPolicyView.swift)과 같은 순서. 목록은 셋째 항목 아래에 온다.
 POLICY = ["수집하지 않습니다", "저장하는 곳", "네트워크를 쓰는 때", "iOS에 알리는 것", "지우기"]
 
-HEADLINE = {"ko": "회사 서버에 맡기지 않는\n나만의 금고", "en": "Your private vault,\noff company servers", "ja": "企業のサーバーに\n預けない自分の金庫", "es": "Tu caja fuerte,\nsin servidores nuestros"}
-
 
 def app_text(lang, key):
-    return CATALOG[key]["localizations"][lang]["stringUnit"]["value"]
+    entry = CATALOG[key]["localizations"][lang]
+    return entry.get("variations", {}).get("plural", {}).get("other", entry)["stringUnit"]["value"]
 
 
 def policy(lang):
@@ -152,33 +141,36 @@ def mail(text):
     return esc(text).replace("{m}", f'<a href="mailto:{MAIL}">{MAIL}</a>')
 
 
-def layout(lang, page, title, description, body):
+def layout(lang, page, title, description, body, landing_page=False):
     say, depth = TEXT[lang], (0 if lang == "en" else 1) + page.count("/")
     up = "../" * depth
     links = "".join(f'<a href="{href(lang, target, depth)}"{" aria-current=page" if target == page else ""}>{say[name]}</a>' for target, name in (("support/", "support"), ("privacy/", "privacy")))
     languages = "".join(f'<a lang="{other}" hreflang="{other}" href="{href(other, page, depth)}"{" aria-current=true" if other == lang else ""}>{NAMES[other]}</a>' for other in LANGS)
     alternates = "".join(f'<link rel="alternate" hreflang="{other}" href="{url(other, page)}">' for other in LANGS)
+    mark = f'<a class="mark" href="{href(lang, "", depth)}" aria-label="Keybox"><canvas data-word="KEYBOX"></canvas></a>'
+    header = f"<header>{mark}<nav>{links}</nav></header>"
+    end = f'<footer class="end"><div>{mark}<p>© 2026 Keybox</p></div><nav aria-label="{say["support"]}">{links}</nav><nav aria-label="Language">{languages}</nav></footer>'
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{html.escape(description)}">
 <link rel="canonical" href="{url(lang, page)}">{alternates}<link rel="alternate" hreflang="x-default" href="{url('en', page)}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:image" content="{SITE}/assets/og-{lang}.jpg">
-<meta name="theme-color" content="#F5F5F7"><link rel="icon" href="{up}assets/icon.png"><link rel="apple-touch-icon" href="{up}assets/icon.png"><link rel="stylesheet" href="{up}assets/site.css"></head>
-<body><header><a class="mark" href="{href(lang, '', depth)}" aria-label="Keybox"><canvas data-word="KEYBOX"></canvas></a><nav>{links}</nav></header>
+<meta name="theme-color" content="#F5F5F7"><link rel="icon" href="{up}assets/icon.png"><link rel="apple-touch-icon" href="{up}assets/icon.png"><link rel="stylesheet" href="{up}assets/site.css">{f'<link rel="stylesheet" href="{up}assets/home.css">' if landing_page else ""}</head>
+<body>{"" if landing_page else header}
 <main>{body}</main>
-<footer><nav>{languages}</nav><p>© 2026 Keybox</p></footer>
-<script src="{up}assets/dots.js"></script></body></html>
+{end if landing_page else f'<footer><nav>{languages}</nav><p>© 2026 Keybox</p></footer>'}
+<script src="{up}assets/dots.js"></script>{f'<script src="{up}assets/home.js"></script>' if landing_page else ""}</body></html>
 """
 
 
 def home(lang):
-    say, depth = TEXT[lang], 0 if lang == "en" else 1
-    title = esc(HEADLINE[lang]).replace("\n", "<br>")
-    get = f'<a class="get" href="{STORE}">{say["get"]}</a>' if STORE else f'<span class="soon">{say["soon"]}</span>'
-    shots = "".join(f'<img src="{"../" * depth}assets/shots/{lang}-{n}.jpg" width="660" height="1434" alt="" loading="lazy">' for n in (1, 2, 3, 4))
-    points = "".join(f"<li><h2>{esc(name)}</h2><p>{esc(text)}</p></li>" for name, text in say["points"])
-    return layout(lang, "", LISTING[lang]["name"], say["lead"], f"""<section class="hero"><canvas class="field" data-field aria-hidden="true"></canvas>
-<h1>{title}</h1><p>{esc(say["lead"])}</p>{get}</section><ul class="points">{points}</ul><section class="shots" tabindex="0">{shots}</section>""")
+    say, up = TEXT[lang], "" if lang == "en" else "../"
+    page = landing.Page(lang, up, lambda key: app_text(lang, key), esc, kit, MARKS[lang])
+    button = f'<a class="get" href="{STORE}">{say["get"]}</a>' if STORE else f'<span class="soon">{say["soon"]}</span>'
+    questions = [(say["faq"][n][0], words(lang, say["faq"][n][1])) for n in landing.QUESTIONS]
+    parts = [page.hero(app_text(lang, "나만을 위한\n비밀번호 금고"), button), page.stage(), page.cards(), page.dark(), page.risks(), page.own(),
+             page.faq(say["faq_title"], questions, "support/"), page.last(button)]
+    return layout(lang, "", LISTING[lang]["name"], say["lead"], "\n".join(parts), landing_page=True)
 
 
 def support(lang):
@@ -199,17 +191,19 @@ def privacy(lang):
 
 def pictures():
     from PIL import Image
-    shots = ROOT / "assets" / "shots"
-    shots.mkdir(parents=True, exist_ok=True)
-    for lang in LANGS:
-        for n in (1, 2, 3, 4):
-            Image.open(APP / f"Store/screenshots/out/{lang}/{n}.png").resize((660, 1434), Image.LANCZOS).save(shots / f"{lang}-{n}.jpg", quality=84, optimize=True)
-    icon = next((APP / "Keybox/Resources/Assets.xcassets/AppIcon.appiconset").glob("*.png"))
-    Image.open(icon).convert("RGB").resize((180, 180), Image.LANCZOS).save(ROOT / "assets" / "icon.png")
+    icon = Image.open(APP / "Keybox/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png").convert("RGB")
+    for name, size in (("icon", 180), ("icon-large", 300)):
+        icon.resize((size, size), Image.LANCZOS).save(ROOT / "assets" / f"{name}.png", optimize=True)
 
 
 def main():
+    global MARKS
     pictures()
+    marks = ROOT / "assets" / "tour.json"  # 영상에서 장면이 바뀌는 때(초)
+    if "--tour" in sys.argv or not marks.exists():
+        marks.write_text(json.dumps({lang: kit.tour(lang) for lang in LANGS}) + "\n")
+    MARKS = json.loads(marks.read_text())
+    everything = ""
     for lang in LANGS:
         for page, make in zip(PAGES, (home, support, privacy)):
             target = ROOT / ("" if lang == "en" else lang) / page / "index.html"
@@ -217,6 +211,8 @@ def main():
             text = make(lang)
             assert "·" not in text and "[[" not in text, (lang, page)
             target.write_text(text, encoding="utf-8")
+            everything += text
+    kit.fonts(everything)
     (ROOT / ".nojekyll").touch()
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
         f"<url><loc>{url(lang, page)}</loc></url>" for lang in LANGS for page in PAGES) + "</urlset>\n", encoding="utf-8")
