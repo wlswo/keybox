@@ -1,13 +1,16 @@
-"""소개 화면의 재료를 앱 저장소에서 가져온다: 글꼴 조각, 서비스 로고, 앱 시연 영상.
+"""사이트의 재료를 앱 저장소에서 가져온다: 글꼴 조각, 서비스 로고, 링크 미리보기 그림, 앱 시연 영상.
 
 - 글꼴: 앱에 든 Pretendard에서 사이트에 쓰인 글자만 남긴다. 외부 글꼴 서버를 부르지 않는다. hb-subset(harfbuzz)이 필요하다.
 - 로고: 앱에 내장된 것(BrandLogos는 윤곽, SiteLogos는 그림)을 그대로 쓴다.
+- 링크 미리보기: 앱 아이콘과 워드마크로 그린다. 일본어 글꼴은 macOS에 든 히라기노를 쓴다.
 - 영상: Store/preview/make.sh로 녹화한 앱 화면을 이어 붙인다. ffmpeg가 필요하다.
 """
 import importlib.util
 import io
 import json
+import math
 import pathlib
+import re
 import struct
 import subprocess
 import tempfile
@@ -95,6 +98,63 @@ def picture(host):
     name = host.replace(".", "-") + ".webp"
     image.convert("RGBA").save(out / name, quality=90)
     return name
+
+
+# MARK: 링크 미리보기
+
+CARD = (1200, 630)  # 메신저가 쓰는 비율. 두 배로 그려서 줄인다
+BLOBS = [((0.14, 0.02), 0.44, "DED8EF"), ((0.92, 0.24), 0.42, "D7E3F4"), ((0.90, 0.98), 0.34, "F3DED2"), ((0.18, 0.98), 0.38, "CDDCCF")]
+
+
+def rounded(image, radius):
+    """그림의 모서리를 둥글게 깎는다. radius는 너비에 대한 비율이고, 앱 아이콘은 0.225."""
+    from PIL import Image, ImageDraw
+    corner = Image.new("L", (image.width * 4, image.height * 4), 0)
+    ImageDraw.Draw(corner).rounded_rectangle((0, 0, corner.width - 1, corner.height - 1), corner.width * radius, fill=255)
+    image = image.convert("RGB")
+    image.putalpha(corner.resize(image.size, Image.LANCZOS))
+    return image
+
+
+def backdrop():
+    """옅은 네 가지 색이 번진 바탕."""
+    from PIL import Image
+    width, height = CARD
+    colors = [((x * width, y * height), size * width, [int(tint[n:n + 2], 16) for n in (0, 2, 4)]) for (x, y), size, tint in BLOBS]
+    pixels = bytearray()
+    for y in range(height):
+        for x in range(width):
+            pixel = [245.0, 245.0, 247.0]
+            for (left, top), size, tint in colors:
+                strength = math.exp(-((x - left) ** 2 + (y - top) ** 2) / (size * size / 3))
+                pixel = [a + (b - a) * strength for a, b in zip(pixel, tint)]
+            pixels += bytes(round(value) for value in pixel)
+    return Image.frombytes("RGB", CARD, bytes(pixels))
+
+
+def card(lang, icon, phrase, base):
+    """링크를 보낼 때 나오는 assets/og-<언어>.jpg를 그린다."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    glyphs = dict(re.findall(r'\b([A-Z]): (\[[^\]]+\])', (ROOT / "assets/dots.js").read_text(encoding="utf-8")))
+    font = ImageFont.truetype("/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc" if lang == "ja" else str(APP / "Keybox/Resources/Fonts/Pretendard-SemiBold.otf"), 68 if lang != "ja" else 62)
+    image = base.resize((CARD[0] * 2, CARD[1] * 2), Image.BICUBIC)
+    side, gap, pitch, word = 440, 112, 22, "KEYBOX"
+    wide = max((len(word) * 6 - 1) * pitch, font.getlength(phrase))
+    left, top = round((image.width - side - gap - wide) / 2), (image.height - side) // 2
+    shadow = Image.new("L", image.size, 0)
+    ImageDraw.Draw(shadow).rounded_rectangle((left, top + 20, left + side, top + side + 20), side * 0.225, fill=44)
+    image.paste((23, 23, 25), mask=shadow.filter(ImageFilter.GaussianBlur(34)))
+    tile = rounded(icon.resize((side, side), Image.LANCZOS), 0.225)
+    image.paste(tile, (left, top), tile)
+    pen, x, y = ImageDraw.Draw(image), left + side + gap, top + 88
+    for index, letter in enumerate(word):
+        for row, line in enumerate(json.loads(glyphs[letter])):
+            for column, cell in enumerate(line):
+                if cell == "#":
+                    middle, level, size = x + (index * 6 + column + 0.5) * pitch, y + (row + 0.5) * pitch, pitch * 0.33
+                    pen.ellipse((middle - size, level - size, middle + size, level + size), fill="#171719")
+    pen.text((x + 2, y + 7 * pitch + 108), phrase, font=font, fill="#171719", anchor="ls")
+    image.resize(CARD, Image.LANCZOS).save(ROOT / "assets" / f"og-{lang}.jpg", quality=90, optimize=True)
 
 
 # MARK: 시연 영상

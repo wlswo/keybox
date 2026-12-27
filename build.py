@@ -6,8 +6,8 @@
 
 - 개인정보 처리방침의 본문과 앱의 버튼 이름은 앱의 번역(Localizable.xcstrings)에서 가져온다. 앱과 사이트의 말이 달라지지 않는다.
   글 안의 [[설정]]은 앱에서 그 버튼이 그 언어로 보이는 이름으로 바뀐다.
-- 소개 화면의 글과 구성은 landing.py, 글꼴과 로고와 시연 영상은 kit.py에 있다(Pillow, ffmpeg, hb-subset 필요).
-  시연 영상은 --tour를 붙일 때만 다시 만든다. 링크를 보낼 때 나오는 assets/og-<언어>.jpg는 글자가 든 그림을 한 번 만들어 둔 것이라 다시 만들지 않는다.
+- 소개 화면의 글과 구성은 landing.py, 글꼴과 로고와 링크 미리보기 그림과 시연 영상은 kit.py에 있다(Pillow, ffmpeg, hb-subset 필요).
+  시연 영상은 --tour를 붙일 때만 다시 만든다.
 - GitHub Pages가 이 폴더를 그대로 보여 준다(빌드 단계 없음). 가운뎃점은 쓰지 않는다.
 """
 import html
@@ -15,6 +15,7 @@ import json
 import pathlib
 import re
 import sys
+import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -154,13 +155,19 @@ def layout(lang, page, title, description, body, landing_page=False):
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{html.escape(description)}">
 <link rel="canonical" href="{url(lang, page)}">{alternates}<link rel="alternate" hreflang="x-default" href="{url('en', page)}">
-<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:image" content="{SITE}/assets/og-{lang}.jpg">
+<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:image" content="{preview(lang)}">
 <meta name="theme-color" content="#F5F5F7"><link rel="icon" type="image/png" sizes="96x96" href="{up}assets/favicon.png"><link rel="apple-touch-icon" href="{up}assets/icon.png"><link rel="stylesheet" href="{up}assets/site.css">{f'<link rel="stylesheet" href="{up}assets/home.css">' if landing_page else ""}</head>
 <body>{"" if landing_page else header}
 <main>{body}</main>
 {end if landing_page else f'<footer><nav>{languages}</nav><p>© 2026 Keybox</p></footer>'}
 <script src="{up}assets/dots.js"></script>{f'<script src="{up}assets/home.js"></script>' if landing_page else ""}</body></html>
 """
+
+
+def preview(lang):
+    """링크 미리보기 그림의 주소. 그림이 바뀌면 주소도 바뀌어 메신저가 예전 그림을 다시 쓰지 않는다."""
+    name = f"assets/og-{lang}.jpg"
+    return f"{SITE}/{name}?v={zlib.crc32((ROOT / name).read_bytes()):08x}"
 
 
 def home(lang):
@@ -190,16 +197,15 @@ def privacy(lang):
 
 
 def pictures():
-    from PIL import Image, ImageDraw
+    from PIL import Image
     icon = Image.open(APP / "Keybox/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png").convert("RGB")
     for name, size in (("icon", 180), ("icon-large", 300)):
         icon.resize((size, size), Image.LANCZOS).save(ROOT / "assets" / f"{name}.png", optimize=True)
     # 탭 아이콘은 앱 아이콘처럼 모서리를 둥글게 깎는다
-    corner = Image.new("L", (768, 768), 0)
-    ImageDraw.Draw(corner).rounded_rectangle((0, 0, 767, 767), 173, fill=255)
-    tab = icon.resize((96, 96), Image.LANCZOS)
-    tab.putalpha(corner.resize((96, 96), Image.LANCZOS))
-    tab.save(ROOT / "assets" / "favicon.png", optimize=True)
+    kit.rounded(icon.resize((96, 96), Image.LANCZOS), 0.225).save(ROOT / "assets" / "favicon.png", optimize=True)
+    base = kit.backdrop()
+    for lang in LANGS:
+        kit.card(lang, icon, app_text(lang, "나만을 위한\n비밀번호 금고").replace("\n", "" if lang == "ja" else " "), base)
 
 
 def main():
