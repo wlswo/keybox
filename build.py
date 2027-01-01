@@ -23,14 +23,22 @@ import kit  # noqa: E402
 import landing  # noqa: E402
 
 APP = ROOT.parent / "keybox"
-SITE = "https://wlswo.me/keybox"
+SITE = "https://wlswo.cloud/keybox"  # 소개 페이지의 원본 주소. marketing/tools-site/deploy/apps.sh 가 여기에 올린다
+PAPERS = "https://wlswo.me/keybox"  # 지원과 개인정보 처리방침은 스토어와 앱에 적힌 이 주소가 원본이다
 MAIL = "keybox@wlswo.me"
 STORE = "https://apps.apple.com/app/id6852534513"
+# 검색 결과에 보이는 제목. 앱 이름을 모르는 사람이 찾는 말을 넣는다.
+TITLES = {
+    "en": "Keybox - Password Manager for iPhone, No Account Needed",
+    "ko": "Keybox - 회원 가입 없이 쓰는 아이폰 비밀번호 관리 앱",
+    "ja": "Keybox - 会員登録なしで使えるiPhoneのパスワード管理アプリ",
+    "es": "Keybox - Gestor de contraseñas para iPhone, sin registro",
+}
+TOOLS = (("password-strength", "비밀번호 안전도 테스트"), ("password-generator", "비밀번호 생성기"))  # 도구는 한국어뿐이다
 LANGS = ["en", "ko", "ja", "es"]
 NAMES = {"en": "English", "ko": "한국어", "ja": "日本語", "es": "Español"}
 PAGES = ["", "support/", "privacy/"]
 CATALOG = json.load(open(APP / "Keybox/Resources/Localizable.xcstrings", encoding="utf-8"))["strings"]
-LISTING = json.load(open(APP / "Store/metadata.json", encoding="utf-8"))
 
 TEXT = {
     "en": {
@@ -135,7 +143,7 @@ def href(lang, page, depth):
 
 
 def url(lang, page):
-    return f"{SITE}/" + ("" if lang == "en" else lang + "/") + page
+    return f"{PAPERS if page else SITE}/" + ("" if lang == "en" else lang + "/") + page
 
 
 def mail(text):
@@ -145,23 +153,34 @@ def mail(text):
 def layout(lang, page, title, description, body, landing_page=False):
     say, depth = TEXT[lang], (0 if lang == "en" else 1) + page.count("/")
     up = "../" * depth
+    tools = "".join(f'<a href="https://wlswo.cloud/tools/{slug}/">{name}</a>' for slug, name in TOOLS) if lang == "ko" else ""
     links = "".join(f'<a href="{href(lang, target, depth)}"{" aria-current=page" if target == page else ""}>{say[name]}</a>' for target, name in (("support/", "support"), ("privacy/", "privacy")))
     languages = "".join(f'<a lang="{other}" hreflang="{other}" href="{href(other, page, depth)}"{" aria-current=true" if other == lang else ""}>{NAMES[other]}</a>' for other in LANGS)
     alternates = "".join(f'<link rel="alternate" hreflang="{other}" href="{url(other, page)}">' for other in LANGS)
     mark = f'<a class="mark" href="{href(lang, "", depth)}" aria-label="Keybox"><img src="{up}assets/icon.png" width="34" height="34" alt=""><canvas data-word="KEYBOX"></canvas></a>'
     header = f"<header>{mark}<nav>{links}</nav></header>"
-    end = f'<footer class="end"><div>{mark}<p>© 2026 Keybox</p></div><nav aria-label="{say["support"]}">{links}</nav><nav aria-label="Language">{languages}</nav></footer>'
+    end = f'<footer class="end"><div>{mark}<p>© 2026 Keybox</p></div><nav aria-label="{say["support"]}">{links}{tools}</nav><nav aria-label="Language">{languages}</nav></footer>'
     return f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{html.escape(description)}">
 <link rel="canonical" href="{url(lang, page)}">{alternates}<link rel="alternate" hreflang="x-default" href="{url('en', page)}">
-<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:image" content="{preview(lang)}">
-<meta name="theme-color" content="#F5F5F7"><link rel="icon" type="image/png" sizes="96x96" href="{up}assets/favicon.png"><link rel="apple-touch-icon" href="{up}assets/icon.png"><link rel="stylesheet" href="{up}assets/site.css">{f'<link rel="stylesheet" href="{up}assets/home.css">' if landing_page else ""}</head>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Keybox"><meta property="og:url" content="{url(lang, page)}"><meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(description)}"><meta property="og:image" content="{preview(lang)}">
+{facts(lang) if landing_page else ""}<meta name="theme-color" content="#F5F5F7"><link rel="icon" type="image/png" sizes="96x96" href="{up}assets/favicon.png"><link rel="apple-touch-icon" href="{up}assets/icon.png"><link rel="stylesheet" href="{up}assets/site.css">{f'<link rel="stylesheet" href="{up}assets/home.css">' if landing_page else ""}</head>
 <body>{"" if landing_page else header}
 <main>{body}</main>
 {end if landing_page else f'<footer><nav>{languages}</nav><p>© 2026 Keybox</p></footer>'}
 <script src="{up}assets/dots.js"></script>{f'<script src="{up}assets/home.js"></script>' if landing_page else ""}</body></html>
 """
+
+
+def facts(lang):
+    """검색엔진이 읽는 앱 정보"""
+    data = {"@context": "https://schema.org", "@type": "MobileApplication", "name": "Keybox", "url": url(lang, ""), "inLanguage": lang,
+            "description": TEXT[lang]["lead"], "image": f"{SITE}/assets/icon-large.png", "operatingSystem": "iOS", "applicationCategory": "UtilitiesApplication",
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Jstudio", "url": "https://wlswo.cloud/"}}
+    if STORE:
+        data["installUrl"] = STORE
+    return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
 def preview(lang):
@@ -177,7 +196,7 @@ def home(lang):
     questions = [(say["faq"][n][0], words(lang, say["faq"][n][1])) for n in landing.QUESTIONS]
     parts = [page.hero(app_text(lang, "나만을 위한\n비밀번호 금고"), button), page.stage(), page.cards(), page.dark(), page.risks(), page.own(),
              page.faq(say["faq_title"], questions, "support/"), page.last(button)]
-    return layout(lang, "", LISTING[lang]["name"], say["lead"], "\n".join(parts), landing_page=True)
+    return layout(lang, "", TITLES[lang], say["lead"], "\n".join(parts), landing_page=True)
 
 
 def support(lang):
@@ -227,7 +246,7 @@ def main():
     kit.fonts(everything)
     (ROOT / ".nojekyll").touch()
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(
-        f"<url><loc>{url(lang, page)}</loc></url>" for lang in LANGS for page in PAGES) + "</urlset>\n", encoding="utf-8")
+        f"<url><loc>{url(lang, page)}</loc></url>" for lang in LANGS for page in PAGES if not page) + "</urlset>\n", encoding="utf-8")
     print("만들었습니다:", len(LANGS) * len(PAGES), "쪽")
 
 
