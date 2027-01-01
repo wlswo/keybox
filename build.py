@@ -25,7 +25,7 @@ import landing  # noqa: E402
 APP = ROOT.parent / "keybox"
 SITE = "https://wlswo.me/keybox"
 MAIL = "keybox@wlswo.me"
-STORE = ""  # 출시한 뒤 https://apps.apple.com/app/id… 를 적으면 받기 버튼이 나온다.
+STORE = "https://apps.apple.com/app/id6852534513"
 LANGS = ["en", "ko", "ja", "es"]
 NAMES = {"en": "English", "ko": "한국어", "ja": "日本語", "es": "Español"}
 PAGES = ["", "support/", "privacy/"]
